@@ -12,8 +12,8 @@
 /playwright-report/
 /test-results/
 
-# TypeScript, whose `tsc -b` writes its build state beside each config even under `noEmit`
+# TypeScript
 *.tsbuildinfo
 
-# v86, fetched by `scripts/v86.ts`
+# v86 (x86 emulator)
 /public/v86/
