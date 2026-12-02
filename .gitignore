@@ -2,9 +2,6 @@
 /dist/
 /repos.json
 
-# Claude
-/.claude/worktrees/
-
 # NodeJS
 /node_modules/
 
