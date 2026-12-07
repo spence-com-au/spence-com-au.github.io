@@ -18,6 +18,7 @@ export default defineConfig({
       use: devices['Desktop Chrome'],
     },
   ],
+
   // Take the port the kernel hands out rather than hardcoding one, so two e2e runs on the same machine do not collide
   // on it. `--port 0` asks Vite for a free ephemeral port, and Playwright writes each named capture from `wait.stdout`
   // into `process.env` under the uppercased key — `baseURL` above reads it in the workers, which fork after the match
