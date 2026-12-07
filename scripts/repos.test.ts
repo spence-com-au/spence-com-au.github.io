@@ -386,7 +386,15 @@ describe('listProjects', () => {
 
   it('links the site itself to GitHub, describing it from its own manifest rather than the deployed one', async () => {
     const name = 'spence-com-au.github.io';
-    routes = { ...repos(1, [repo(name, { has_pages: true, description: 'Landing page' })]), ...releases(name) };
+    routes = {
+      ...repos(1, [repo(name, { has_pages: true, description: 'Landing page' })]),
+      ...releases(name),
+
+      // A deploy that disagrees with the checkout, which the card must not read.
+      [`https://${DOMAIN}/`]: () =>
+        new Response('<html><head><link rel="manifest" href="manifest.webmanifest"></head></html>'),
+      [`https://${DOMAIN}/manifest.webmanifest`]: () => Response.json({ name: 'stale', theme_color: '#000000' }),
+    };
 
     expect(await listProjects(DOMAIN, MANIFEST)).toEqual([
       {
