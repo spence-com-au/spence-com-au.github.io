@@ -4,6 +4,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { DIR } from '../src/v86.ts';
+import { IGNORED } from './gitignore.ts';
 import { fetchImages } from './v86.ts';
 
 // The real images are only reachable over the network, so the paths that succeed run on one of known contents instead.
@@ -77,4 +79,10 @@ it('replaces a different copy of an image', async () => {
 
   expect(fetch).toHaveBeenCalledOnce();
   expect(await readFile(join(dir, 'image.bin'), 'utf8')).toBe('image');
+});
+
+// `.gitignore` cannot import `DIR`, so nothing else would notice a rename fetching the images into a directory that is
+// then linted and could be committed.
+it('fetches into a directory Git ignores', () => {
+  expect(IGNORED).toContain(`public/${DIR}`);
 });

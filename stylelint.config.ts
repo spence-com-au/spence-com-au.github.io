@@ -1,17 +1,10 @@
-import { includeIgnoreFile } from 'eslint/config';
 import type { Config } from 'stylelint';
 
-// The config can't point stylelint at an ignore file, so it takes `.gitignore`'s patterns as ESLint parses them. Any of
-// them may name a directory, with a trailing slash or without one, so each also ignores everything under its path.
-const { ignores = [] } = includeIgnoreFile(`${import.meta.dirname}/.gitignore`);
+import { IGNORED } from './scripts/gitignore.ts';
 
 export default {
   extends: ['stylelint-config-standard'],
-  ignoreFiles: ignores.flatMap((pattern) => {
-    const path = pattern.replace(/\/$/, '');
-
-    return [path, `${path}/**`];
-  }),
+  ignoreFiles: IGNORED,
   reportNeedlessDisables: true,
   rules: {
     /**
