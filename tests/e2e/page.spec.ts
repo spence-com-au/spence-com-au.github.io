@@ -64,8 +64,8 @@ test('prerenders a card for every repo', async ({ page }) => {
     await expect(open).toHaveAccessibleName(name);
     await expect(source).toHaveCount(href === project.repo ? 0 : 1);
 
-    // A new tab for a cross-origin destination, so Chrome's per-origin zoom override does not briefly rescale this
-    // page as the navigation commits. An absolute URL stands for elsewhere; a relative path keeps the same tab.
+    // A new tab for a cross-origin destination, so Chrome's per-origin zoom override does not briefly rescale this page
+    // as the navigation commits. An absolute URL stands for elsewhere; a relative path keeps the same tab.
     await expectsTab(open, URL.canParse(href));
 
     if (href !== project.repo) {
@@ -326,8 +326,8 @@ test.describe('with scripts on', () => {
         await page.reload();
       });
 
-      // Uncaught, the inline script's error would end only that script and leave the module scripts to carry on, so
-      // the page's behaviour cannot show that the error was caught; the error itself does.
+      // Uncaught, the inline script's error would end only that script and leave the module scripts to carry on, so the
+      // page's behaviour cannot show that the error was caught; the error itself does.
       test('switches the scheme for the visit and follows the system on the next', async ({ page }) => {
         const button = page.getByRole('button', { name: 'Dark scheme' });
 
@@ -508,8 +508,8 @@ test.describe('with scripts on', () => {
     await page.keyboard.press('`');
     await expect(dialog).toBeHidden();
 
-    // Held this time, so that the key repeats once the terminal has focus again. It repeats once, an odd number of times,
-    // so that a repeat which toggled would leave the dialog closed.
+    // Held this time, so that the key repeats once the terminal has focus again. It repeats once, an odd number of
+    // times, so that a repeat which toggled would leave the dialog closed.
     await page.keyboard.down('`');
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('.xterm-helper-textarea')).toBeFocused();
