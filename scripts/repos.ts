@@ -60,11 +60,20 @@ function githubHeaders(): Record<string, string> {
   return headers;
 }
 
+/** Fetch `url`, naming it in the error when no server answers. */
+async function get(url: string | URL, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (cause) {
+    throw new Error(`Fetching ${url} failed`, { cause });
+  }
+}
+
 async function listRepos(): Promise<Repo[]> {
   const repos: Repo[] = [];
 
   for (let page = 1; ; page++) {
-    const res = await fetch(
+    const res = await get(
       `https://api.github.com/users/${OWNER}/repos?type=owner&sort=full_name&per_page=100&page=${page}`,
       { headers: githubHeaders() },
     );
@@ -83,15 +92,6 @@ async function listRepos(): Promise<Repo[]> {
 
   // A repo whose name starts with a dot, such as `.github`, configures the account rather than being a project.
   return repos.filter((repo) => !repo.private && !repo.name.startsWith('.'));
-}
-
-/** Fetch `url`, naming it in the error when no server answers. */
-async function get(url: URL): Promise<Response> {
-  try {
-    return await fetch(url);
-  } catch (cause) {
-    throw new Error(`Fetching ${url} failed`, { cause });
-  }
 }
 
 /**
@@ -135,7 +135,7 @@ async function readSiteManifest(site: URL): Promise<{ manifest: Manifest; url: U
  * its icons resolve against, or nothing for a repo that commits none.
  */
 async function readCommittedManifest(repo: Repo): Promise<{ manifest: Manifest; url: URL } | null> {
-  const res = await fetch(`https://api.github.com/repos/${OWNER}/${repo.name}/contents/${COMMITTED_MANIFEST}`, {
+  const res = await get(`https://api.github.com/repos/${OWNER}/${repo.name}/contents/${COMMITTED_MANIFEST}`, {
     headers: githubHeaders(),
   });
 
@@ -186,7 +186,7 @@ function pickIcon(icons: ManifestIcon[]): ManifestIcon | undefined {
  * lists releases newest first, and the first page is as far back as anyone would want to install from.
  */
 async function findApk(repo: Repo): Promise<Project['apk']> {
-  const res = await fetch(`https://api.github.com/repos/${OWNER}/${repo.name}/releases?per_page=100`, {
+  const res = await get(`https://api.github.com/repos/${OWNER}/${repo.name}/releases?per_page=100`, {
     headers: githubHeaders(),
   });
 

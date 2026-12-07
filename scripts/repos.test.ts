@@ -156,6 +156,15 @@ describe('listProjects', () => {
 
   it.each([
     [
+      'GitHub cannot be reached',
+      {
+        [contents('car-racer')]: () => {
+          throw new TypeError('fetch failed');
+        },
+      },
+      `Fetching ${contents('car-racer')} failed`,
+    ],
+    [
       'GitHub cannot read it',
       { [contents('car-racer')]: () => new Response('rate limited', { status: 403 }) },
       'Reading the manifest of car-racer failed: 403 rate limited',
