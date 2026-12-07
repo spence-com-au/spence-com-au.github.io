@@ -57,6 +57,15 @@ function destination({ title, site, apk, repo }: Project): Destination {
   return { href: repo, label: `${title} on GitHub` };
 }
 
+/**
+ * Opens an elsewhere link in a new tab, where Chrome applies the destination's per-origin zoom from the first frame
+ * rather than briefly rescaling this page as the navigation commits. An absolute URL stands for elsewhere: a relative
+ * path, as a site field is, stays on this origin and keeps the same tab.
+ */
+function elsewhere(href: string): { target?: '_blank'; rel?: string } {
+  return URL.canParse(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+}
+
 function Card({ project }: { project: Project }) {
   const { title, description, apk, repo, icon, themeColor } = project;
   const { href, label, android } = destination(project);
@@ -78,6 +87,7 @@ function Card({ project }: { project: Project }) {
         <a
           className="open"
           href={href}
+          {...elsewhere(href)}
           aria-label={label}
           data-android-href={android?.href}
           data-android-label={android?.label}
@@ -88,7 +98,7 @@ function Card({ project }: { project: Project }) {
       {description && <p>{description}</p>}
       {href !== repo && (
         <div className="footer">
-          <a className="source" href={repo} aria-label={`Source code for ${title} on GitHub`}>
+          <a className="source" href={repo} {...elsewhere(repo)} aria-label={`Source code for ${title} on GitHub`}>
             <Mark icon={GITHUB} />
             Source
           </a>
