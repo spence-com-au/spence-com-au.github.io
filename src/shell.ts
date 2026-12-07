@@ -89,8 +89,8 @@ export function connect(): void {
   );
 
   // Paused rather than left running behind the page, to carry on where it left off when opened again. Unless it already
-  // has been: `close` fires in a task of its own, which a backtick opening it again can run before, as Chrome runs input
-  // first.
+  // has been: `close` fires in a task of its own, which a backtick opening it again can run before, as Chrome runs
+  // input first.
   dialog.addEventListener('close', async () => {
     const booted = await linux;
 
