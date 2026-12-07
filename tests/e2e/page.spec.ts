@@ -1,4 +1,4 @@
-import { devices, expect, test, type Page } from '@playwright/test';
+import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { formatRgb } from 'culori';
 import { parse } from 'node-html-parser';
 
@@ -11,6 +11,17 @@ type Project = (typeof projects)[number];
 
 const cardOf = (page: Page, title: string) =>
   page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: title }) });
+
+// A link opens in a new tab with `rel="noopener noreferrer"`, or in the same tab with neither attribute.
+async function expectsTab(link: Locator, newTab: boolean): Promise<void> {
+  if (newTab) {
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  } else {
+    await expect(link).not.toHaveAttribute('target');
+    await expect(link).not.toHaveAttribute('rel');
+  }
+}
 
 // Throws, so a fixture missing the repo fails saying why rather than as a lookup that matches every card.
 function find<T extends Project>(what: string, predicate: (project: Project) => project is T): T {
@@ -53,8 +64,13 @@ test('prerenders a card for every repo', async ({ page }) => {
     await expect(open).toHaveAccessibleName(name);
     await expect(source).toHaveCount(href === project.repo ? 0 : 1);
 
+    // A new tab for a cross-origin destination, so Chrome's per-origin zoom override does not briefly rescale this
+    // page as the navigation commits. An absolute URL stands for elsewhere; a relative path keeps the same tab.
+    await expectsTab(open, URL.canParse(href));
+
     if (href !== project.repo) {
       await expect(source).toHaveAttribute('href', project.repo);
+      await expectsTab(source, true);
     }
 
     if (project.icon) {
