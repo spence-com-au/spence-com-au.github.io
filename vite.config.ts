@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { configDefaults, defineConfig } from 'vitest/config';
 
+import { IGNORED } from './scripts/gitignore.ts';
 import { fetchImages } from './scripts/v86.ts';
 import { DIR } from './src/v86.ts';
 
@@ -32,6 +33,6 @@ export default defineConfig({
     },
   ],
   test: {
-    exclude: [...configDefaults.exclude, '.claude/worktrees/**', 'tests/e2e/**'],
+    exclude: [...configDefaults.exclude, ...IGNORED, 'tests/e2e/**'],
   },
 });
