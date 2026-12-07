@@ -8,8 +8,8 @@ export interface Project {
   site: string | null;
 
   /**
-   * The Android app in the repo's newest release that has one, for a repo without a site: the APK itself, which only
-   * an Android device downloads, and the page of the release it came in, which any other device opens instead.
+   * The Android app in the repo's newest release that has one, for a repo without a site: the APK itself, which only an
+   * Android device downloads, and the page of the release it came in, which any other device opens instead.
    */
   apk: { href: string; release: string; version: string } | null;
 
