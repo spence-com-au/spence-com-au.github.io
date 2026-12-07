@@ -1,11 +1,11 @@
-import { includeIgnoreFile } from 'eslint/config';
+import { defineConfig, includeIgnoreFile } from 'eslint/config';
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
 import reactHooks from 'eslint-plugin-react-hooks';
 import stylistic from '@stylistic/eslint-plugin';
 import tseslint from 'typescript-eslint';
 
-export default [
+export default defineConfig([
   includeIgnoreFile(`${import.meta.dirname}/.gitignore`),
 
   js.configs.recommended,
@@ -40,4 +40,4 @@ export default [
       ],
     },
   },
-];
+]);

@@ -1,8 +1,9 @@
 import { includeIgnoreFile } from 'eslint/config';
+import type { Config } from 'stylelint';
 
 // The config can't point stylelint at an ignore file, so it takes `.gitignore`'s patterns as ESLint parses them. Any of
 // them may name a directory, with a trailing slash or without one, so each also ignores everything under its path.
-const { ignores } = includeIgnoreFile(`${import.meta.dirname}/.gitignore`);
+const { ignores = [] } = includeIgnoreFile(`${import.meta.dirname}/.gitignore`);
 
 export default {
   extends: ['stylelint-config-standard'],
@@ -28,4 +29,4 @@ export default {
       { message: 'A multi-line comment is a starred block: "/**" on its own line, then " * " on each line after it' },
     ],
   },
-};
+} satisfies Config;
