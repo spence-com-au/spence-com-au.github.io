@@ -58,16 +58,13 @@ function destination({ title, site, apk, repo }: Project): Destination {
 }
 
 /**
- * Opens an elsewhere link in a new tab, where Chrome applies the destination's per-origin zoom from the first frame
- * rather than briefly rescaling this page as the navigation commits. An absolute URL stands for elsewhere: a relative
- * path, as a site under this domain has, stays on this origin and keeps the same tab.
+ * Opens a link to GitHub in a new tab, where Chrome applies GitHub's own zoom from the first frame rather than briefly
+ * rescaling this page as the navigation commits. A project's site opens in the same tab, even on a domain of its own.
  */
-function elsewhere(href: string): { target?: '_blank'; rel?: string } {
-  return URL.canParse(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
-}
+const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
 function Card({ project }: { project: Project }) {
-  const { title, description, apk, repo, icon, themeColor } = project;
+  const { title, description, site, apk, repo, icon, themeColor } = project;
   const { href, label, android } = destination(project);
   const monogram = initials(title);
   const light = tint(themeColor, BACKGROUNDS.light);
@@ -87,7 +84,7 @@ function Card({ project }: { project: Project }) {
         <a
           className="open"
           href={href}
-          {...elsewhere(href)}
+          {...(!site && NEW_TAB)}
           aria-label={label}
           data-android-href={android?.href}
           data-android-label={android?.label}
@@ -98,7 +95,7 @@ function Card({ project }: { project: Project }) {
       {description && <p>{description}</p>}
       {href !== repo && (
         <div className="footer">
-          <a className="source" href={repo} {...elsewhere(repo)} aria-label={`Source code for ${title} on GitHub`}>
+          <a className="source" href={repo} {...NEW_TAB} aria-label={`Source code for ${title} on GitHub`}>
             <Mark icon={GITHUB} />
             Source
           </a>
