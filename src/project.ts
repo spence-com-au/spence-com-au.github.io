@@ -5,8 +5,8 @@ export interface Project {
   icon: string | null;
 
   /**
-   * The repo's GitHub Pages site, or nothing when it publishes none: its path under this domain, or its URL where it has
-   * a domain of its own.
+   * The repo's GitHub Pages site, or nothing when it publishes none: its path under this domain, or its URL where it
+   * has a domain of its own.
    */
   site: string | null;
 
