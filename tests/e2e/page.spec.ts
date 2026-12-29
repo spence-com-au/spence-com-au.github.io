@@ -64,9 +64,8 @@ test('prerenders a card for every repo', async ({ page }) => {
     await expect(open).toHaveAccessibleName(name);
     await expect(source).toHaveCount(href === project.repo ? 0 : 1);
 
-    // A new tab for a cross-origin destination, so Chrome's per-origin zoom override does not briefly rescale this page
-    // as the navigation commits. An absolute URL stands for elsewhere; a relative path keeps the same tab.
-    await expectsTab(open, URL.canParse(href));
+    // The project's own site keeps the tab, on whichever domain, and GitHub opens in a new one.
+    await expectsTab(open, !project.site);
 
     if (href !== project.repo) {
       await expect(source).toHaveAttribute('href', project.repo);
