@@ -243,7 +243,7 @@ describe('listProjects', () => {
     ]);
   });
 
-  it('resolves the manifest and its icons against where redirects lead, as a browser does', async () => {
+  it('links a site with its own domain there, and resolves its manifest and icons where redirects lead', async () => {
     routes = {
       ...repos(1, [repo('dino-park', { has_pages: true })]),
 
@@ -255,7 +255,9 @@ describe('listProjects', () => {
         Response.json({ icons: [{ src: 'icon.svg', sizes: 'any' }] }),
     };
 
-    expect(await listProjects(DOMAIN, MANIFEST)).toMatchObject([{ icon: 'https://dino.test/assets/icon.svg' }]);
+    expect(await listProjects(DOMAIN, MANIFEST)).toMatchObject([
+      { site: 'https://dino.test/', icon: 'https://dino.test/assets/icon.svg' },
+    ]);
   });
 
   it.each([

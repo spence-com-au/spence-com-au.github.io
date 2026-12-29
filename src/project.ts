@@ -4,7 +4,10 @@ export interface Project {
   description: string | null;
   icon: string | null;
 
-  /** The path of the repo's GitHub Pages site under this domain, or nothing when it publishes none. */
+  /**
+   * The repo's GitHub Pages site, or nothing when it publishes none: its path under this domain, or its URL where it has
+   * a domain of its own.
+   */
   site: string | null;
 
   /**
