@@ -60,7 +60,7 @@ function destination({ title, site, apk, repo }: Project): Destination {
 /**
  * Opens an elsewhere link in a new tab, where Chrome applies the destination's per-origin zoom from the first frame
  * rather than briefly rescaling this page as the navigation commits. An absolute URL stands for elsewhere: a relative
- * path, as a site field is, stays on this origin and keeps the same tab.
+ * path, as a site under this domain has, stays on this origin and keeps the same tab.
  */
 function elsewhere(href: string): { target?: '_blank'; rel?: string } {
   return URL.canParse(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};

@@ -42,10 +42,10 @@
   {
     "title": "PoGo Utils",
     "description": "Events calendar, GPX route map, search strings, a Pokédex, exports for PGSharp and Live PokeMap, and a reader for a Pokémon's detail screen.",
-    "site": "/pogo-utils/",
+    "site": "https://pogo-utils.com/",
     "apk": null,
     "repo": "https://github.com/spence-com-au/pogo-utils",
-    "icon": "https://spence.com.au/pogo-utils/icons/512.png",
+    "icon": "https://pogo-utils.com/icons/512.png",
     "themeColor": "#ffffff"
   },
   {

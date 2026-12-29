@@ -94,16 +94,24 @@ async function listRepos(): Promise<Repo[]> {
   return repos.filter((repo) => !repo.private && !repo.name.startsWith('.'));
 }
 
+/** A manifest, with the URL its own links resolve against. */
+interface Found {
+  manifest: Manifest;
+  url: URL;
+}
+
 /**
- * The manifest a site's page links, with the URL its own links resolve against, or nothing for a page that has none —
- * including one Pages does not serve yet, which answers 404. Any other failure fails the build, leaving the last good
- * deploy live, rather than deploying a card stripped of everything its manifest gave it until the next day's run.
+ * The address a site answers at, which differs from the one asked for a project with its own domain, since Pages
+ * redirects it there, and the manifest its page links, or nothing for a page that has none — including one Pages does
+ * not serve yet, which answers 404. Any other failure fails the build, leaving the last good deploy live, rather than
+ * deploying a card stripped of everything its manifest gave it until the next day's run.
  */
-async function readSiteManifest(site: URL): Promise<{ manifest: Manifest; url: URL } | null> {
+async function readSite(site: URL): Promise<{ address: URL; found: Found | null }> {
   const page = await get(site);
+  const address = new URL(page.url);
 
   if (page.status === 404) {
-    return null;
+    return { address, found: null };
   }
 
   if (!page.ok) {
@@ -115,26 +123,25 @@ async function readSiteManifest(site: URL): Promise<{ manifest: Manifest; url: U
     ?.getAttribute('href');
 
   if (!href) {
-    return null;
+    return { address, found: null };
   }
 
-  // The manifest's link and its icons resolve against the address that answered rather than the one asked, as a
-  // browser's do, since Pages redirects a project with its own domain there.
-  const res = await get(new URL(href, page.url));
+  // The manifest's link and its icons resolve against the address that answered, as a browser's do.
+  const res = await get(new URL(href, address));
   const url = new URL(res.url);
 
   if (!res.ok) {
     throw new Error(`Fetching ${url} failed: ${res.status}`);
   }
 
-  return { manifest: parseManifest(await res.text(), url), url };
+  return { address, found: { manifest: parseManifest(await res.text(), url), url } };
 }
 
 /**
  * The manifest a repo commits at `COMMITTED_MANIFEST` on its default branch, with the URL GitHub serves it from, which
  * its icons resolve against, or nothing for a repo that commits none.
  */
-async function readCommittedManifest(repo: Repo): Promise<{ manifest: Manifest; url: URL } | null> {
+async function readCommittedManifest(repo: Repo): Promise<Found | null> {
   const res = await get(`https://api.github.com/repos/${OWNER}/${repo.name}/contents/${COMMITTED_MANIFEST}`, {
     headers: githubHeaders(),
   });
@@ -205,12 +212,13 @@ async function findApk(repo: Repo): Promise<Project['apk']> {
   return null;
 }
 
-async function toProject(domain: string, repo: Repo, own: { manifest: Manifest; url: URL }): Promise<Project> {
+async function toProject(domain: string, repo: Repo, own: Found): Promise<Project> {
   // Pages serves this site's own repo at the root, where its card would only reload the page it is on, so it opens on
   // GitHub like a repo without a site.
   const home = repo.name === SITE_REPO;
-  const site = repo.has_pages && !home ? new URL(`/${repo.name}/`, `https://${domain}`) : null;
-  const found = home ? own : await (site ? readSiteManifest(site) : readCommittedManifest(repo));
+  const origin = `https://${domain}`;
+  const site = repo.has_pages && !home ? await readSite(new URL(`/${repo.name}/`, origin)) : null;
+  const found = home ? own : site ? site.found : await readCommittedManifest(repo);
   const { manifest, url } = found ?? { manifest: {}, url: null };
   const icon = url && pickIcon(manifest.icons ?? []);
 
@@ -222,7 +230,7 @@ async function toProject(domain: string, repo: Repo, own: { manifest: Manifest; 
     title:
       manifest.short_name || manifest.name || repo.name.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
     description: manifest.description || repo.description,
-    site: site?.pathname ?? null,
+    site: site && (site.address.origin === origin ? site.address.pathname : site.address.href),
     apk,
     repo: repo.html_url,
     icon: icon && url ? new URL(icon.src, url).href : null,
