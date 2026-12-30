@@ -185,8 +185,8 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       v86:
-        specifier: 0.5.494
-        version: 0.5.494
+        specifier: 0.5.530
+        version: 0.5.530
     devDependencies:
       '@eslint/js':
         specifier: 10.0.1
@@ -1944,8 +1944,8 @@ packages:
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
-  v86@0.5.494:
-    resolution: {integrity: sha512-ADC7I/RMC7u/FSgYv8d68I3DkL2+drxalZsjMXKqJ/XIbM62KvHvk4mFAjavloQSH0svkFY72EUzg5RM34BQug==}
+  v86@0.5.530:
+    resolution: {integrity: sha512-3nGHNJddZydBlLejAgn+MlyaW9rG/2qHzsxcmEDapbWQ9a0lEc0yBYDaK2cA/IwC5gQE7ucTapBy87qAeXre5w==}
 
   vite@8.4.0:
     resolution: {integrity: sha512-X2nUJg+9cutlz3hzqyO6p+WTwk9H257DjwAEf9EQYUFrQbDItmetadi9gYmb+l7VDy4r3VXLUnmLTwuPmzejDw==}
@@ -3483,7 +3483,7 @@ snapshots:
 
   util-deprecate@1.0.2: {}
 
-  v86@0.5.494: {}
+  v86@0.5.530: {}
 
   vite@8.4.0(@types/node@24.19.2)(jiti@2.7.0):
     dependencies:
